@@ -17,6 +17,14 @@ The product category and core behavior below are **APPROVED**. Endpoint shapes a
 9. Local admin APIs bind to localhost and require a local bearer token. Never expose provider credentials to the frontend.
 10. Do not persist raw prompt or response content by default. Telemetry retention is configurable, defaulting to 7 days. Label cost calculations as estimates.
 
+## Approved security, telemetry, and retry details
+
+Both gateway and admin APIs require a locally provisioned bearer token. Admin APIs bind exclusively to `127.0.0.1`; gateway access is local-only, and there is no public network exposure. CORS uses an explicit allowlist of local frontend origins, never wildcard. Token bootstrap, secure storage, and rotation must be documented; tokens must not be hardcoded or exposed in frontend code, browser storage, logs, or responses.
+
+PostgreSQL is the sole persistent database. Persist request latency, per-attempt TTFT, token throughput, input/output token counts, classified provider outcomes, fallback activity, estimated cost, and sanitized provider health observations. Derive P50/P95/P99 from stored measurements over explicit time windows rather than storing them per request. Telemetry retention is configurable with a seven-day default; do not persist raw prompt or response content by default.
+
+Recoverable failures are connection/provider timeouts, HTTP 429 respecting `Retry-After` within the overall deadline, HTTP 502/503/504, and transient stream failures before content delivery. HTTP 400/401/403/404, invalid requests, provider configuration errors, and authentication/authorization failures are non-recoverable. Unclassified failures default to non-recoverable until reviewed. Keep the two-total-attempt cap and prohibit fallback after content delivery.
+
 ## MVP non-goals
 
 See [Project overview](PROJECT_OVERVIEW.md). Public cloud, production multi-tenancy, external registration, paid real-provider integrations, advanced ML anomaly detection, Python analytics/ML or separate Python services, Rust, Redis, and gRPC are **DEFERRED**.

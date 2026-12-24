@@ -27,6 +27,9 @@ The precise split between request/attempt/usage/telemetry records can be adjuste
 - Do not store provider credentials in frontend-accessible data. Store no real provider credentials for mock-only MVP unless later explicitly approved.
 - Estimated cost must be stored/displayed as an estimate, with the calculation basis/version where practical.
 - Persist enough sanitized operational data for success/error/timeout/latency, TTFT, throughput, percentiles, token usage, estimated cost, and fallback activity.
+- PostgreSQL is the sole persistent database. Persist request latency, per-attempt TTFT, token throughput, input/output token counts, classified provider outcomes, fallback activity, estimated cost, and sanitized provider health observations. Do not persist raw prompt or response content by default.
+- Derive P50/P95/P99 from stored measurements over explicit query windows; do not store percentiles as per-request fields. Request and attempt telemetry retention is configurable with a seven-day default.
+- Persist enough attempt detail to distinguish approved recoverable failures (connection/provider timeouts, HTTP 429 respecting `Retry-After` within deadline, HTTP 502/503/504, and transient pre-content stream failures) from non-recoverable failures (HTTP 400/401/403/404, invalid requests, provider configuration errors, and authentication/authorization failures). Unclassified failures are non-recoverable until reviewed.
 
 ## Open details
 

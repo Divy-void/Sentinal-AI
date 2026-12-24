@@ -36,6 +36,14 @@ Use a configurable rolling health window. Track success rate, error rate, timeou
 
 The MVP is local single-user with a default local workspace and tenant-ready ownership boundaries. Bind local admin endpoints to localhost and protect them with a local bearer token. Keep provider credentials in backend-side configuration only; never return them to the frontend. Raw prompts and response content are not stored by default. Telemetry retention is configurable with a 7-day default.
 
+## Approved security, persistence, and retry details
+
+Both gateway and admin APIs require a locally provisioned bearer token. Admin APIs bind exclusively to `127.0.0.1`; gateway access is local-only and there is no public network exposure. CORS uses an explicit allowlist of local frontend origins, never wildcard. Document token bootstrap, restrictive local secret-file permissions or OS secret storage, and rotation. Tokens must not be hardcoded or exposed in frontend code, browser storage, logs, or responses.
+
+PostgreSQL is the sole persistent database for request latency, per-attempt TTFT, token throughput, input/output token counts, classified provider outcomes, fallback activity, estimated cost, and sanitized provider health observations. Derive P50/P95/P99 from stored measurements over explicit windows. Retention is configurable with a seven-day default.
+
+Recoverable failures before content delivery are connection/provider timeouts, HTTP 429 (respect `Retry-After` within the overall deadline), HTTP 502/503/504, and transient stream failures. Non-recoverable failures are HTTP 400/401/403/404, invalid requests, provider configuration errors, and authentication/authorization failures. Unclassified failures default to non-recoverable until reviewed. Keep the two-total-attempt cap and prohibit fallback after content delivery.
+
 ## Deferred architecture
 
 **DEFERRED:** public cloud deployment; production multi-tenancy and external registration; paid real-provider integrations; advanced ML anomaly detection; Python analytics/ML and separate Python services; Rust; Redis; gRPC. Redis and gRPC require justification and a later approved decision. No paid LLM API calls in MVP.
