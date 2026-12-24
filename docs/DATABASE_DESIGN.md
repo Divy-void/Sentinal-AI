@@ -10,11 +10,13 @@ PostgreSQL is **APPROVED**. The entities below are an initial **PROPOSED** MVP m
 | --- | --- |
 | `workspace` | Default local workspace and future ownership boundary. MVP has one local workspace; tenant-ready keys do not imply production multi-tenancy. |
 | `provider` | Provider identity, enabled state, declared capabilities, and non-secret routing metadata. MVP records deterministic mock providers. |
+| `model_registry` | Provider/model identity, declared capabilities, context-window limit, availability/configuration state, and non-secret metadata used for fit checks and recommendations. MVP values are deterministic/local. |
 | `provider_policy` | Configured routing preferences/weights/constraints associated with a workspace and eligible providers. |
-| `request_record` | Request-level operational record: workspace, timestamps, outcome, selected provider, attempt count, and correlation identifiers. No raw prompt/response by default. |
-| `provider_attempt` | One row per provider attempt linked to a request; records provider, timing, classified outcome, and whether content started. Maximum two per request. |
-| `usage_record` | Token counts and estimated cost, linked to request/attempt where available. Cost is explicitly an estimate. |
-| `telemetry_event` | Sanitized event/measurement data for health and observability, linked by workspace/provider/request IDs where appropriate. |
+| `request_record` | Request-level operational record: workspace, timestamps, outcome, selected provider/model, optional validated application/workload identifier, attempt count, phase timings, and correlation identifiers. No raw prompt/response by default. |
+| `provider_attempt` | One row per provider/model attempt linked to a request; records routing/provider timing, TTFT, generation duration/throughput, classified outcome, and whether content started. Maximum two per request. |
+| `usage_record` | Measured input/output token counts, separately identified local estimates and before/after optimization counts, and estimated cost with rate/calculation basis, linked to request/attempt where available. |
+| `telemetry_event` | Sanitized event/measurement data for health, latency baselines, spike indicators, and observability, linked by workspace/provider/model/request IDs where appropriate. |
+| `intelligence_summary` (optional derived storage) | If needed for performance, stores windowed aggregates with window bounds, sample count, and derivation version. Raw measurements remain the source; percentiles are not per-request fields. This table is not required if queries can derive summaries efficiently. |
 | `local_setting` | Local non-secret preferences, retention configuration, and policy settings. Bearer token storage requires a secure local approach and must not expose the token to the UI. |
 
 The precise split between request/attempt/usage/telemetry records can be adjusted while retaining required telemetry and privacy semantics.
@@ -30,6 +32,10 @@ The precise split between request/attempt/usage/telemetry records can be adjuste
 - PostgreSQL is the sole persistent database. Persist request latency, per-attempt TTFT, token throughput, input/output token counts, classified provider outcomes, fallback activity, estimated cost, and sanitized provider health observations. Do not persist raw prompt or response content by default.
 - Derive P50/P95/P99 from stored measurements over explicit query windows; do not store percentiles as per-request fields. Request and attempt telemetry retention is configurable with a seven-day default.
 - Persist enough attempt detail to distinguish approved recoverable failures (connection/provider timeouts, HTTP 429 respecting `Retry-After` within deadline, HTTP 502/503/504, and transient pre-content stream failures) from non-recoverable failures (HTTP 400/401/403/404, invalid requests, provider configuration errors, and authentication/authorization failures). Unclassified failures are non-recoverable until reviewed.
+- Store request phase timings and per-attempt TTFT/throughput with provider and model identity so baselines, spikes, and comparisons can be computed from measured facts. Store window boundaries and sample counts with any cached aggregate; label causal explanations as inferred.
+- Keep measured provider usage separate from estimated token counts, optimization deltas, costs, and savings. Include estimate basis/version where practical. Store only sanitized transformation identifiers/counts, never prompt text or response content.
+- Support model-level usage/cost and optional application/workload-level grouping using a validated identifier supplied by the client. Do not infer workload identity from prompt content.
+- Keep capability and context-window metadata in the model registry. Performance summaries are derived from retained telemetry and are not claims of a benchmark unless measured under a documented benchmark procedure.
 
 ## Open details
 

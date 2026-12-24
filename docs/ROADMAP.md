@@ -25,15 +25,25 @@ Scope and architecture decisions below are **APPROVED** or **DEFERRED**. This ro
 - Track success/error rates, timeouts, latency, TTFT, token throughput, P50/P95/P99, token usage, estimated cost, and fallback activity.
 - Build local operator views against the proposed admin APIs.
 
-## Stage 4: MVP acceptance
+## Stage 4: MVP intelligence
+
+- Add a local model capability registry with context-window metadata and deterministic mock-provider availability/performance observations.
+- Add transient prompt/context analysis, exact repeated-context detection, optimization recommendations, and explicit opt-in deterministic optimization with before/after token estimates. Do not persist content or silently remove meaning-bearing information.
+- Add measured latency phase breakdowns, provider/model rolling baselines, transparent latency-spike indicators, and evidence-linked bottleneck explanations that label inference.
+- Add policy-constrained alternative model recommendations with capability/context fit, availability, measured performance, estimated cost, rationale, and labeled predictions. Do not override routing policy or switch after content delivery.
+- Add model-level and supported workload-level estimated-cost/usage reports and historical comparisons. Separate measured usage from estimates.
+- Extend PostgreSQL telemetry and proposed local admin REST contracts for these reports.
+
+## Stage 5: MVP acceptance
 
 - Verify compatibility, cancellation, retry/fallback, privacy defaults, retention, credential isolation, and cost-estimate labeling.
+- Verify estimation versus measurement labeling, deterministic detection, opt-in optimization behavior, capability/context fit, policy adherence, and evidence/inference separation.
 - Set and evaluate quantitative acceptance thresholds once approved.
 
 ## Deferred beyond MVP
 
-Public cloud deployment; production multi-tenancy/external registration; paid real-provider integrations; advanced ML anomaly detection; Python analytics/ML and separate Python services; Rust; Redis; and gRPC.
+Public cloud deployment; production multi-tenancy/external registration; paid real-provider integrations; semantic prompt compression; advanced ML anomaly/root-cause detection; predictive benchmarking and routing simulation; Python analytics/ML and separate Python services; Rust; Redis; and gRPC.
 
 ## Open planning decisions
 
-Dates, owners, prioritization, exact acceptance thresholds, release packaging, and long-term reconsideration criteria for deferred capabilities.
+Dates, owners, prioritization, exact acceptance thresholds, optimization allowlist/UX, spike thresholds and sample sizes, recommendation scoring, workload identifier contract, release packaging, and long-term reconsideration criteria for deferred capabilities.

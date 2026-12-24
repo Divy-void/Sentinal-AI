@@ -14,10 +14,21 @@ Use a **modular monolith** for MVP. Backend: Go. Frontend: React + TypeScript + 
 - **Routing:** provider capability matching and policy evaluation using health, cost, latency, and configured policy.
 - **Provider adapters:** provider-neutral interface and deterministic mock implementations.
 - **Health and telemetry:** rolling health windows, request metrics, traces, token usage, estimated cost, and fallback activity.
+- **Intelligence:** deterministic prompt/context analysis, optimization previews, latency decomposition and baselines, model capability/performance comparison, alternative recommendations, and windowed cost analytics. This is an in-process module using the existing provider-neutral and telemetry contracts.
 - **Persistence:** PostgreSQL repositories for workspace/configuration/provider metadata and telemetry, with tenant-ready ownership keys.
 - **Web UI:** React operator interface. No provider credential is sent to or stored in the frontend.
 
 These are modules within the modular monolith, not separate services.
+
+## Intelligence data flow
+
+1. Gateway validates and normalizes the request, assigns request/workspace/correlation identifiers, and records a trace. Prompt and conversation content is available only transiently to the in-process token analyzer.
+2. The analyzer returns token estimates, exact repeated-context findings, and candidate optimizations. It does not persist content. Recommendations are the default; applying a supported transformation requires explicit opt-in configuration and an auditable transformation summary. Do not remove meaning-bearing information silently.
+3. Routing evaluates registered model capabilities, context-window fit, health/availability, measured performance, estimated cost, and workspace policy. Recommendation output explains the evidence and labels predictions. Routing continues to obey configured policy, the two-attempt cap, and pre-content-only fallback.
+4. OpenTelemetry spans and sanitized measurements capture request/phase latency, per-attempt TTFT, output throughput, token counts, outcome, fallback, model/provider, cost estimate, and optional validated workload identifier. PostgreSQL stores measurements and registry metadata; reports derive windowed comparisons and percentiles.
+5. Admin REST endpoints expose sanitized token, performance, cost, model, and recommendation summaries to the local UI. They do not expose prompts, responses, provider secrets, or unsupported causal claims.
+
+Latency breakdown should use measured phase boundaries (for example routing, provider wait/TTFT, generation, and total). A component may be absent when it cannot be measured. Report the observation separately from any inferred bottleneck explanation.
 
 ## Gateway and fallback invariants
 
@@ -31,6 +42,8 @@ These are modules within the modular monolith, not separate services.
 ## Health and observability
 
 Use a configurable rolling health window. Track success rate, error rate, timeouts, and latency; one failure alone must not mark a provider unhealthy. Track TTFT, token throughput, P50/P95/P99 latency, token usage, estimated cost, and fallback activity. Instrument with OpenTelemetry. Cost values are estimates and must be labeled as such.
+
+Add provider/model-specific rolling performance baselines, latency-spike indicators, and request latency breakdowns. MVP detection uses transparent statistical rules over stored measurements; thresholds and minimum sample sizes are open. Explanations cite spans/measurements as facts and label causal interpretations as hypotheses. Cost analytics group by model and optionally by a validated application/workload identifier supplied with the request.
 
 ## Security and data
 
@@ -46,7 +59,7 @@ Recoverable failures before content delivery are connection/provider timeouts, H
 
 ## Deferred architecture
 
-**DEFERRED:** public cloud deployment; production multi-tenancy and external registration; paid real-provider integrations; advanced ML anomaly detection; Python analytics/ML and separate Python services; Rust; Redis; gRPC. Redis and gRPC require justification and a later approved decision. No paid LLM API calls in MVP.
+**DEFERRED:** public cloud deployment; production multi-tenancy and external registration; paid real-provider integrations; semantic prompt compression; advanced ML anomaly/root-cause detection; predictive benchmarking and routing simulation; Python analytics/ML and separate Python services; Rust; Redis; gRPC. Redis and gRPC require justification and a later approved decision. No paid LLM API calls in MVP.
 
 ## Open architecture decisions
 
@@ -55,3 +68,5 @@ Recoverable failures before content delivery are connection/provider timeouts, H
 - Telemetry backend/exporter configuration beyond OpenTelemetry instrumentation and PostgreSQL persistence needs.
 - Supported local platforms and Docker packaging details.
 - Concrete SLO and resource targets.
+- Exact safe optimization transformations and their policy/UX, spike thresholds and minimum sample sizes, baseline windows, recommendation scoring, and workload identifier contract.
+- Whether any future provider/model registry values may be populated from external catalogs; MVP registry metadata is local and deterministic.
