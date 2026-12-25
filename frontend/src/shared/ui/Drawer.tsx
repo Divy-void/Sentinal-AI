@@ -1,0 +1,49 @@
+import { createPortal } from 'react-dom';
+import type { ReactNode } from 'react';
+import { X } from 'lucide-react';
+import { useModalAccessibility } from './useModalAccessibility';
+
+interface DrawerProps {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  subtitle?: string;
+  children: ReactNode;
+}
+
+export function Drawer({ open, onClose, title, subtitle, children }: DrawerProps) {
+  const dialogRef = useModalAccessibility<HTMLDivElement>(open, onClose);
+  if (!open) return null;
+
+  return createPortal(
+    <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/75 backdrop-blur-sm" onMouseDown={(event) => {
+      if (event.target === event.currentTarget) onClose();
+    }}>
+      <div
+        ref={dialogRef}
+        className="relative z-10 flex h-full w-full max-w-lg flex-col border-l border-slate-800 bg-slate-950 shadow-2xl"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="drawer-title"
+        tabIndex={-1}
+      >
+        <div className="flex items-start justify-between border-b border-slate-800 px-5 py-4">
+          <div>
+            <h2 id="drawer-title" className="text-base font-semibold text-slate-100">{title}</h2>
+            {subtitle && <p className="mt-0.5 text-xs text-slate-400">{subtitle}</p>}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close drawer"
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-slate-100"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+        <div className="flex-1 overflow-y-auto p-5">{children}</div>
+      </div>
+    </div>,
+    document.body,
+  );
+}
