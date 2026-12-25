@@ -22,6 +22,7 @@ import type {
   TimeWindow,
   TokenIntelligenceResponse,
 } from './provisional-types';
+import { consumeSseStream, SseProtocolError, type StructuredSseEvent } from './sse';
 
 export interface ApiClientConfig {
   mode: 'mock' | 'local_backend';
@@ -41,6 +42,13 @@ export class SentinelApiError extends Error {
     this.name = 'SentinelApiError';
     this.status = status;
   }
+}
+
+export interface StreamChatCompletionRequest {
+  model: string;
+  prompt: string;
+  signal: AbortSignal;
+  onEvent: (event: StructuredSseEvent) => void;
 }
 
 async function fetchJson<T>(
@@ -76,6 +84,60 @@ const delay = (ms = 120) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export function createApiClient(config: ApiClientConfig) {
   return {
+    mode: config.mode,
+
+    async streamChatCompletion({ model, prompt, signal, onEvent }: StreamChatCompletionRequest): Promise<void> {
+      if (config.mode !== 'local_backend') {
+        throw new SentinelApiError(0, 'Gateway streaming is only available in local backend mode.');
+      }
+
+      const token = config.getToken();
+      if (!token) throw new SentinelApiError(401, 'Local bearer token required.');
+
+      let response: Response;
+      try {
+        response = await fetch(`${config.baseUrl}/v1/chat/completions`, {
+          method: 'POST',
+          headers: {
+            Accept: 'text/event-stream',
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            model,
+            messages: [{ role: 'user', content: prompt }],
+            stream: true,
+          }),
+          signal,
+        });
+      } catch (error) {
+        if ((error as Error).name === 'AbortError') throw error;
+        throw new SentinelApiError(0, 'Unable to connect to the local gateway.');
+      }
+
+      if (response.status === 401 || response.status === 403) {
+        config.onUnauthorized();
+        throw new SentinelApiError(response.status, 'Local bearer token required or unauthorized.');
+      }
+      if (!response.ok) {
+        throw new SentinelApiError(response.status, `Gateway API returned HTTP ${response.status}`);
+      }
+      const contentType = response.headers.get('content-type')?.split(';', 1)[0]?.trim().toLowerCase();
+      if (contentType !== 'text/event-stream') {
+        await response.body?.cancel().catch(() => undefined);
+        throw new SentinelApiError(response.status, 'Expected a text/event-stream gateway response.');
+      }
+      if (!response.body) throw new SentinelApiError(response.status, 'Gateway response has no SSE stream.');
+
+      try {
+        await consumeSseStream(response.body, signal, onEvent);
+      } catch (error) {
+        if ((error as Error).name === 'AbortError') throw error;
+        if (error instanceof SseProtocolError) throw error;
+        throw new SentinelApiError(0, 'The local gateway stream ended unexpectedly.');
+      }
+    },
+
     async getHealthz(): Promise<HealthzResponse> {
       if (config.mode === 'mock') {
         await delay(80);

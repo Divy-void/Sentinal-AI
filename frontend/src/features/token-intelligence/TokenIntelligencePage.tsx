@@ -14,7 +14,7 @@ export function TokenIntelligencePage() {
   const [optInPreview, setOptInPreview] = useState<Record<string, boolean>>({});
 
   const query = useQuery({
-    queryKey: ['token-intelligence', timeWindow],
+    queryKey: [api.mode, 'token-intelligence', timeWindow],
     queryFn: () => api.getTokenIntelligence(timeWindow),
   });
 
@@ -38,30 +38,30 @@ export function TokenIntelligencePage() {
         </div>
         <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-1.5 text-xs text-slate-300">
           <Info className="h-3.5 w-3.5 text-cyan-400" />
-          Raw prompts &amp; responses are never persisted
+            Raw prompts &amp; responses are not persisted by default
         </span>
       </div>
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard
-          title="Measured Input Tokens"
+          title={api.mode === 'mock' ? 'Simulated Input Tokens' : 'Measured Input Tokens'}
           value={formatTokens(data.measuredInputTokens)}
-          epistemic="measured"
+          epistemic={api.mode === 'mock' ? 'simulated' : 'measured'}
           icon={<BarChart3 className="h-4 w-4" />}
           subtitle={`Output: ${formatTokens(data.measuredOutputTokens)} tokens`}
         />
         <MetricCard
-          title="Repeated-Context Hits"
+          title={api.mode === 'mock' ? 'Simulated Repeated-Context Hits' : 'Repeated-Context Hits'}
           value={formatTokens(data.repeatedContextDetections)}
-          epistemic="measured"
+          epistemic={api.mode === 'mock' ? 'simulated' : 'measured'}
           subtitle={`${formatTokens(data.estimatedRedundantTokens)} redundant tokens detected`}
         />
         <MetricCard
-          title="Measured Saved Tokens"
+          title={api.mode === 'mock' ? 'Simulated Savings Example' : 'Measured Saved Tokens'}
           value={formatTokens(data.measuredSavedTokens)}
-          epistemic="measured"
+          epistemic={api.mode === 'mock' ? 'simulated' : 'measured'}
           icon={<CheckCircle2 className="h-4 w-4 text-emerald-400" />}
-          subtitle="Confirmed by provider usage"
+          subtitle={api.mode === 'mock' ? 'Illustrative fixture; not provider-confirmed' : 'Confirmed by provider usage'}
         />
         <MetricCard
           title="Potential Savings"
@@ -77,10 +77,10 @@ export function TokenIntelligencePage() {
         <div className="mb-4 flex items-center justify-between">
           <div>
             <h2 className="text-sm font-semibold text-slate-100">
-              Safe Optimization Recommendations (Before / After Comparison)
+              Optimization Preview Examples (Before / After Comparison)
             </h2>
             <p className="mt-0.5 text-xs text-slate-400">
-              Opt-in only. Transformations never silently remove meaning-bearing information.
+              Demonstration controls only. They do not transform prompts or affect gateway requests. Explicit opt-in is required for any future transformation.
             </p>
           </div>
         </div>
@@ -101,7 +101,7 @@ export function TokenIntelligencePage() {
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-sm font-medium text-slate-100">{opt.name}</span>
-                      <DataBadge label={opt.savingsLabel} />
+                      <DataBadge label={api.mode === 'mock' ? 'simulated' : opt.savingsLabel} />
                       <span className="rounded border border-slate-700 px-1.5 py-0.5 text-[10px] text-slate-300">
                         Opt-in required
                       </span>
@@ -141,7 +141,7 @@ export function TokenIntelligencePage() {
                     <div className="flex justify-between text-xs text-slate-400">
                       <span>After ({pct}% reduction)</span>
                       <span className="font-mono text-emerald-300">
-                        {formatTokens(opt.afterTokens)} tok (−{formatTokens(delta)})
+                        {formatTokens(opt.afterTokens)} tok (−{formatTokens(Math.max(0, delta))})
                       </span>
                     </div>
                     <div className="mt-1 h-2 w-full rounded-full bg-slate-800">

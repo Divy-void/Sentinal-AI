@@ -21,7 +21,7 @@ export function TelemetryPage() {
   const [selected, setSelected] = useState<TelemetryRequestRecord | null>(null);
 
   const query = useQuery({
-    queryKey: ['telemetry-requests'],
+    queryKey: [api.mode, 'telemetry-requests'],
     queryFn: () => api.getTelemetryRequests(),
   });
 
@@ -196,7 +196,7 @@ export function TelemetryPage() {
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
                   Provider Attempts ({selected.attempts.length}/2 max)
                 </h3>
-                <DataBadge label="measured" />
+                <DataBadge label={api.mode === 'mock' ? 'simulated' : 'measured'} />
               </div>
 
               {selected.attempts.map((a) => (

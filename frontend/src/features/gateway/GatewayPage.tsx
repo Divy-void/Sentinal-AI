@@ -6,7 +6,7 @@ import { ErrorState, LoadingState } from '../../shared/ui/StateViews';
 export function GatewayPage() {
   const api = useApiClient();
   const healthQuery = useQuery({
-    queryKey: ['healthz'],
+    queryKey: [api.mode, 'healthz'],
     queryFn: () => api.getHealthz(),
   });
 

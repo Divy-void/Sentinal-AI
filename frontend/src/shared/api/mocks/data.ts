@@ -498,30 +498,30 @@ export function getMockModelIntelligence(): ModelIntelligenceResponse {
         criteriaBreakdown: [
           'Capabilities: supports chat, streaming, json_mode, tool_calling',
           'Availability: 99.4% vs 98.1% in rolling window',
-          'Latency: P50 195 ms vs 365 ms (measured)',
+          'Latency: P50 195 ms vs 365 ms (simulated fixture)',
           'Policy: adheres to Local Default Balanced Policy',
         ],
         predictedLatencyDeltaMs: -170,
         predictedCostDeltaPercent: -58,
         rationale:
-          'For short-context workloads under 8k tokens, sentinel-mock-fast-8k satisfies all declared capability requirements at lower estimated cost and lower observed P50 latency. Recommendation is advisory only and does not override routing policy.',
+          'For short-context workloads under 8k tokens, sentinel-mock-fast-8k satisfies all declared capability requirements at lower estimated cost and lower simulated P50 latency. Recommendation is advisory only and does not override routing policy.',
       },
       {
         id: 'rec-2',
         currentModelId: 'sentinel-mock-deep-64k',
         recommendedModelId: 'sentinel-mock-balanced-32k',
         recommendedProviderId: 'mock-beta',
-        policyCompliant: true,
+        policyCompliant: false,
         contextFit: 'Fits requests <= 32,768 tokens',
         criteriaBreakdown: [
           'Availability: 98.1% vs 87.5% (mock-gamma currently degraded)',
-          'Latency: P50 365 ms vs 590 ms (measured)',
+          'Latency: P50 365 ms vs 590 ms (simulated fixture)',
           'Cost: ~50% lower estimated per-1k token rate',
         ],
         predictedLatencyDeltaMs: -225,
         predictedCostDeltaPercent: -50,
         rationale:
-          'Avoids degraded mock-gamma 429 spikes when context fits within 32k tokens. Automatic routing continues to follow configured policy.',
+          'Illustrative mock comparison for contexts within 32k tokens. Automatic routing continues to follow configured policy.',
       },
     ],
   };

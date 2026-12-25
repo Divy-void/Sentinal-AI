@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { NavLink } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -14,12 +15,19 @@ import { useTimeWindow } from './WindowContext';
 import { NAV_ITEMS, NAV_SECTIONS } from './navigation';
 import { useApiClient } from '../shared/api/useApiClient';
 import { WindowSelector } from '../shared/ui/WindowSelector';
+import { useModalAccessibility } from '../shared/ui/useModalAccessibility';
 
 export function AppShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [tokenModalOpen, setTokenModalOpen] = useState(false);
   const [tokenDraft, setTokenDraft] = useState('');
+  const mobileDialogRef = useModalAccessibility<HTMLDivElement>(mobileOpen, () => setMobileOpen(false));
+  const closeTokenDialog = () => {
+    setTokenDraft('');
+    setTokenModalOpen(false);
+  };
+  const tokenDialogRef = useModalAccessibility<HTMLDivElement>(tokenModalOpen, closeTokenDialog);
 
   const { hasToken, setToken, settings } = useAuth();
   const { window: timeWindow, setWindow } = useTimeWindow();
@@ -34,8 +42,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const handleSaveToken = (e: React.FormEvent) => {
     e.preventDefault();
     setToken(tokenDraft);
-    setTokenDraft('');
-    setTokenModalOpen(false);
+    closeTokenDialog();
   };
 
   const renderNavLinks = (isCollapsed: boolean, onNavigate?: () => void) => (
@@ -81,7 +88,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="flex min-h-screen bg-slate-950 text-slate-100">
+    <div data-modal-background className="flex min-h-screen bg-slate-950 text-slate-100">
       {/* Desktop sidebar */}
       <aside
         className={`hidden border-r border-slate-800/80 bg-slate-950 md:flex md:flex-col transition-all duration-200 ${
@@ -120,7 +127,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Mobile drawer */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 flex md:hidden" role="dialog" aria-modal="true" aria-label="Navigation menu">
+        createPortal(<div ref={mobileDialogRef} className="fixed inset-0 z-50 flex md:hidden" role="dialog" aria-modal="true" aria-label="Navigation menu" tabIndex={-1}>
           <div
             className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm"
             onClick={() => setMobileOpen(false)}
@@ -140,7 +147,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
             {renderNavLinks(false, () => setMobileOpen(false))}
           </aside>
-        </div>
+        </div>, document.body)
       )}
 
       {/* Main area */}
@@ -188,7 +195,10 @@ export function AppShell({ children }: { children: ReactNode }) {
 
             <button
               type="button"
-              onClick={() => setTokenModalOpen(true)}
+              onClick={() => {
+                setTokenDraft('');
+                setTokenModalOpen(true);
+              }}
               className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
                 hasToken
                   ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200 hover:bg-emerald-500/20'
@@ -210,11 +220,13 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* In-memory bearer token modal */}
       {tokenModalOpen && (
-        <div
+        createPortal(<div
+          ref={tokenDialogRef}
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-label="Local bearer token session"
+          tabIndex={-1}
         >
           <div className="w-full max-w-md rounded-xl border border-slate-800 bg-slate-900 p-5 shadow-2xl">
             <div className="flex items-start justify-between">
@@ -226,7 +238,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               </div>
               <button
                 type="button"
-                onClick={() => setTokenModalOpen(false)}
+                onClick={closeTokenDialog}
                 aria-label="Close token modal"
                 className="rounded-lg p-1 text-slate-400 hover:bg-slate-800"
               >
@@ -262,7 +274,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     type="button"
                     onClick={() => {
                       setToken(null);
-                      setTokenModalOpen(false);
+                      closeTokenDialog();
                     }}
                     className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-200 hover:bg-rose-500/20"
                   >
@@ -274,7 +286,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <div className="flex gap-2">
                   <button
                     type="button"
-                    onClick={() => setTokenModalOpen(false)}
+                    onClick={closeTokenDialog}
                     className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-800"
                   >
                     Cancel
@@ -289,7 +301,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               </div>
             </form>
           </div>
-        </div>
+        </div>, document.body)
       )}
     </div>
   );

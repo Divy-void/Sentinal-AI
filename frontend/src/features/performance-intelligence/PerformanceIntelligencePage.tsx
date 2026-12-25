@@ -16,7 +16,7 @@ export function PerformanceIntelligencePage() {
   const api = useApiClient();
 
   const query = useQuery({
-    queryKey: ['performance-intelligence', timeWindow],
+    queryKey: [api.mode, 'performance-intelligence', timeWindow],
     queryFn: () => api.getPerformanceIntelligence(timeWindow),
   });
 
@@ -97,7 +97,7 @@ export function PerformanceIntelligencePage() {
           Performance Intelligence
         </h1>
         <p className="mt-0.5 text-sm text-slate-400">
-          Measured latency phase decomposition, rolling baselines ({formatTokens(data.sampleCount)} samples), and slow-request investigation.
+          {api.mode === 'mock' ? 'Simulated' : 'Measured'} latency phase decomposition, rolling baselines ({formatTokens(data.sampleCount)} samples), and slow-request investigation.
         </p>
       </div>
 
@@ -106,27 +106,27 @@ export function PerformanceIntelligencePage() {
         <MetricCard
           title="Routing Phase"
           value={formatLatencyMs(data.phaseBreakdownMs.routing)}
-          epistemic="measured"
+          epistemic={api.mode === 'mock' ? 'simulated' : 'measured'}
           icon={<Gauge className="h-4 w-4" />}
           subtitle="Policy &amp; capability evaluation"
         />
         <MetricCard
           title="Provider Wait (TTFT)"
           value={formatLatencyMs(data.phaseBreakdownMs.providerWaitTtft)}
-          epistemic="measured"
+          epistemic={api.mode === 'mock' ? 'simulated' : 'measured'}
           icon={<Clock className="h-4 w-4" />}
           subtitle="Time to first token"
         />
         <MetricCard
           title="Generation Phase"
           value={formatLatencyMs(data.phaseBreakdownMs.generation)}
-          epistemic="measured"
+          epistemic={api.mode === 'mock' ? 'simulated' : 'measured'}
           subtitle="First chunk to completion"
         />
         <MetricCard
           title="Total Request Latency"
           value={formatLatencyMs(data.phaseBreakdownMs.total)}
-          epistemic="measured"
+          epistemic={api.mode === 'mock' ? 'simulated' : 'measured'}
           subtitle={`Window: ${data.window}`}
         />
       </section>
@@ -137,7 +137,7 @@ export function PerformanceIntelligencePage() {
           <h2 className="text-sm font-semibold text-slate-100">
             Provider &amp; Model Rolling Baselines
           </h2>
-          <DataBadge label="measured" />
+          <DataBadge label={api.mode === 'mock' ? 'simulated' : 'measured'} />
         </div>
         <DataTable
           columns={columns}
@@ -152,7 +152,7 @@ export function PerformanceIntelligencePage() {
         <div className="flex items-center gap-2">
           <Search className="h-4 w-4 text-cyan-400" />
           <h2 className="text-sm font-semibold text-slate-100">
-            Slow-Request Investigation (Measured Evidence vs. Inferred Hypothesis)
+            Slow-Request Investigation ({api.mode === 'mock' ? 'Simulated Evidence' : 'Measured Evidence'} vs. Inferred Hypothesis)
           </h2>
         </div>
 
@@ -174,9 +174,9 @@ export function PerformanceIntelligencePage() {
               <div className="rounded-lg border border-emerald-500/20 bg-emerald-950/20 p-3">
                 <div className="mb-1 flex items-center justify-between">
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
-                    Measured Span Evidence
+                    {api.mode === 'mock' ? 'Simulated Span Evidence' : 'Measured Span Evidence'}
                   </span>
-                  <DataBadge label="measured" />
+                  <DataBadge label={api.mode === 'mock' ? 'simulated' : 'measured'} />
                 </div>
                 <p className="text-xs text-slate-300">{req.measuredEvidence}</p>
               </div>

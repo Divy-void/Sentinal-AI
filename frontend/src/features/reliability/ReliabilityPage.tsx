@@ -11,7 +11,7 @@ export function ReliabilityPage() {
   const api = useApiClient();
 
   const summaryQuery = useQuery({
-    queryKey: ['telemetry-summary', timeWindow],
+    queryKey: [api.mode, 'telemetry-summary', timeWindow],
     queryFn: () => api.getTelemetrySummary(timeWindow),
   });
 

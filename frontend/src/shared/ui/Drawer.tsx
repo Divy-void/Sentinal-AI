@@ -1,5 +1,7 @@
-import { useEffect, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import type { ReactNode } from 'react';
 import { X } from 'lucide-react';
+import { useModalAccessibility } from './useModalAccessibility';
 
 interface DrawerProps {
   open: boolean;
@@ -10,29 +12,24 @@ interface DrawerProps {
 }
 
 export function Drawer({ open, onClose, title, subtitle, children }: DrawerProps) {
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
-
+  const dialogRef = useModalAccessibility<HTMLDivElement>(open, onClose);
   if (!open) return null;
 
-  return (
-    <div
-      className="fixed inset-0 z-50 flex justify-end bg-slate-950/75 backdrop-blur-sm"
-      role="dialog"
-      aria-modal="true"
-      aria-label={title}
-    >
-      <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
-      <div className="relative z-10 flex h-full w-full max-w-lg flex-col border-l border-slate-800 bg-slate-950 shadow-2xl">
+  return createPortal(
+    <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/75 backdrop-blur-sm" onMouseDown={(event) => {
+      if (event.target === event.currentTarget) onClose();
+    }}>
+      <div
+        ref={dialogRef}
+        className="relative z-10 flex h-full w-full max-w-lg flex-col border-l border-slate-800 bg-slate-950 shadow-2xl"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="drawer-title"
+        tabIndex={-1}
+      >
         <div className="flex items-start justify-between border-b border-slate-800 px-5 py-4">
           <div>
-            <h2 className="text-base font-semibold text-slate-100">{title}</h2>
+            <h2 id="drawer-title" className="text-base font-semibold text-slate-100">{title}</h2>
             {subtitle && <p className="mt-0.5 text-xs text-slate-400">{subtitle}</p>}
           </div>
           <button
@@ -46,6 +43,7 @@ export function Drawer({ open, onClose, title, subtitle, children }: DrawerProps
         </div>
         <div className="flex-1 overflow-y-auto p-5">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

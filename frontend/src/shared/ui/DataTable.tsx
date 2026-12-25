@@ -43,7 +43,6 @@ export function DataTable<T>({
           {rows.map((row) => (
             <tr
               key={rowKey(row)}
-              onClick={onRowClick ? () => onRowClick(row) : undefined}
               className={
                 onRowClick
                   ? 'cursor-pointer transition-colors hover:bg-slate-800/50'
@@ -57,7 +56,22 @@ export function DataTable<T>({
                     col.align === 'right' ? 'text-right' : 'text-left'
                   }`}
                 >
-                  {col.render(row)}
+                  {onRowClick && col.key === columns[0]?.key ? (
+                    <button
+                      type="button"
+                      onClick={() => onRowClick(row)}
+                      onKeyDown={(event) => {
+                        if ((event.key === 'Enter' || event.key === ' ') && !event.repeat) {
+                          event.preventDefault();
+                          onRowClick(row);
+                        }
+                      }}
+                      aria-label={`Open details for ${rowKey(row)}`}
+                      className="w-full rounded text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2"
+                    >
+                      {col.render(row)}
+                    </button>
+                  ) : col.render(row)}
                 </td>
               ))}
             </tr>

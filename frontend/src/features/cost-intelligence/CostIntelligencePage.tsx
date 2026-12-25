@@ -16,7 +16,7 @@ export function CostIntelligencePage() {
   const api = useApiClient();
 
   const query = useQuery({
-    queryKey: ['cost-intelligence', timeWindow],
+    queryKey: [api.mode, 'cost-intelligence', timeWindow],
     queryFn: () => api.getCostIntelligence(timeWindow),
   });
 

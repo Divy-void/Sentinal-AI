@@ -28,12 +28,12 @@ export function ProvidersPage() {
   const [editingProvider, setEditingProvider] = useState<ProviderSummary | null>(null);
 
   const providersQuery = useQuery({
-    queryKey: ['providers'],
+    queryKey: [api.mode, 'providers'],
     queryFn: () => api.getProviders(),
   });
 
   const modelsQuery = useQuery({
-    queryKey: ['models'],
+    queryKey: [api.mode, 'models'],
     queryFn: () => api.getModels(),
   });
 
@@ -44,8 +44,8 @@ export function ProvidersPage() {
         simulationMode: args.simulationMode,
       }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['providers'] });
-      queryClient.invalidateQueries({ queryKey: ['telemetry-summary'] });
+      queryClient.invalidateQueries({ queryKey: [api.mode, 'providers'] });
+      queryClient.invalidateQueries({ queryKey: [api.mode, 'telemetry-summary'] });
       setEditingProvider(null);
     },
   });

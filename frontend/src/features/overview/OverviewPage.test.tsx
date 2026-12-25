@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { App } from '../../app/App';
 
 describe('Phase 1 & 2: App Shell and Overview Dashboard', () => {
@@ -50,5 +50,21 @@ describe('Phase 1 & 2: App Shell and Overview Dashboard', () => {
     await waitFor(() => {
       expect(screen.getByText('8,640')).toBeInTheDocument();
     });
+  });
+
+  it('does not keep mock telemetry visible after switching to backend mode', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 503 })));
+    render(<App />);
+
+    await screen.findByText('480');
+    fireEvent.click(screen.getByRole('link', { name: 'Settings' }));
+    fireEvent.change(screen.getByLabelText('API Adapter Mode'), { target: { value: 'local_backend' } });
+    await screen.findByText('Local Backend (127.0.0.1)');
+    fireEvent.click(screen.getByRole('link', { name: 'Overview' }));
+
+    await screen.findByRole('alert', {}, { timeout: 5000 });
+    expect(screen.queryByText('480')).not.toBeInTheDocument();
+    expect(screen.getByText('Local Backend (127.0.0.1)')).toBeInTheDocument();
+    vi.unstubAllGlobals();
   });
 });

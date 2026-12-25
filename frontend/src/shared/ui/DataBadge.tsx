@@ -5,6 +5,7 @@ const EPISTEMIC_STYLES: Record<EpistemicLabel, string> = {
   estimated: 'bg-amber-500/10 text-amber-300 border-amber-500/30',
   predicted: 'bg-violet-500/10 text-violet-300 border-violet-500/30',
   inferred: 'bg-sky-500/10 text-sky-300 border-sky-500/30',
+  simulated: 'bg-orange-500/10 text-orange-300 border-orange-500/30',
 };
 
 const EPISTEMIC_TEXT: Record<EpistemicLabel, string> = {
@@ -12,6 +13,7 @@ const EPISTEMIC_TEXT: Record<EpistemicLabel, string> = {
   estimated: 'Estimated',
   predicted: 'Predicted',
   inferred: 'Inferred',
+  simulated: 'Simulated',
 };
 
 export function DataBadge({ label }: { label: EpistemicLabel }) {

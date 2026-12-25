@@ -9,7 +9,7 @@ export function PoliciesPage() {
   const queryClient = useQueryClient();
 
   const query = useQuery({
-    queryKey: ['policies'],
+    queryKey: [api.mode, 'policies'],
     queryFn: () => api.getPolicies(),
   });
 
@@ -21,7 +21,7 @@ export function PoliciesPage() {
         isDefault: true,
       }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['policies'] });
+      queryClient.invalidateQueries({ queryKey: [api.mode, 'policies'] });
     },
   });
 

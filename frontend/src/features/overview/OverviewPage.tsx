@@ -28,12 +28,12 @@ export function OverviewPage() {
   const api = useApiClient();
 
   const healthQuery = useQuery({
-    queryKey: ['healthz'],
+    queryKey: [api.mode, 'healthz'],
     queryFn: () => api.getHealthz(),
   });
 
   const summaryQuery = useQuery({
-    queryKey: ['telemetry-summary', timeWindow],
+    queryKey: [api.mode, 'telemetry-summary', timeWindow],
     queryFn: () => api.getTelemetrySummary(timeWindow),
   });
 
@@ -94,14 +94,14 @@ export function OverviewPage() {
         <MetricCard
           title="Request Volume"
           value={formatTokens(summary.requestVolume)}
-          epistemic="measured"
+          epistemic={api.mode === 'mock' ? 'simulated' : 'measured'}
           icon={<Activity className="h-4 w-4" />}
           subtitle={`${formatTokens(summary.inputTokens)} in / ${formatTokens(summary.outputTokens)} out tokens`}
         />
         <MetricCard
           title="Success / Error Rate"
           value={formatPercent(summary.successRate)}
-          epistemic="measured"
+          epistemic={api.mode === 'mock' ? 'simulated' : 'measured'}
           icon={<AlertCircle className="h-4 w-4" />}
           trend={`Err ${formatPercent(summary.errorRate)}`}
           subtitle={`Timeouts: ${formatPercent(summary.timeoutRate)} · Fallback: ${formatPercent(summary.fallbackRate)}`}
@@ -109,14 +109,14 @@ export function OverviewPage() {
         <MetricCard
           title="Latency (P50 / P95 / P99)"
           value={formatLatencyMs(summary.latencyMs.p50)}
-          epistemic="measured"
+          epistemic={api.mode === 'mock' ? 'simulated' : 'measured'}
           icon={<Clock className="h-4 w-4" />}
           subtitle={`P95: ${formatLatencyMs(summary.latencyMs.p95)} · P99: ${formatLatencyMs(summary.latencyMs.p99)}`}
         />
         <MetricCard
           title="TTFT &amp; Throughput"
           value={formatLatencyMs(summary.avgTtftMs)}
-          epistemic="measured"
+          epistemic={api.mode === 'mock' ? 'simulated' : 'measured'}
           icon={<Zap className="h-4 w-4" />}
           trend={formatThroughput(summary.avgTokenThroughput)}
           subtitle="Mean per-attempt TTFT &amp; output token rate"
@@ -144,9 +144,11 @@ export function OverviewPage() {
         <div className="rounded-xl border border-slate-800/80 bg-slate-900/60 p-4 lg:col-span-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
-              Windowed Latency Percentiles (Derived from Stored Measurements)
+              {api.mode === 'mock'
+                ? 'Simulated Windowed Latency Percentiles'
+                : 'Windowed Latency Percentiles (Derived from Stored Measurements)'}
             </span>
-            <DataBadge label="measured" />
+            <DataBadge label={api.mode === 'mock' ? 'simulated' : 'measured'} />
           </div>
           <div className="mt-4 grid grid-cols-3 gap-3">
             <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3">

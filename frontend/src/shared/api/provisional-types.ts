@@ -8,7 +8,7 @@
 
 export type TimeWindow = '15m' | '1h' | '24h' | '7d';
 
-export type EpistemicLabel = 'measured' | 'estimated' | 'predicted' | 'inferred';
+export type EpistemicLabel = 'measured' | 'estimated' | 'predicted' | 'inferred' | 'simulated';
 
 export type HealthStatus = 'healthy' | 'degraded' | 'unhealthy';
 

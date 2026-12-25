@@ -69,7 +69,7 @@ export function SettingsPage() {
           <label className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950/60 p-3 text-xs">
             <div>
               <div className="font-medium text-slate-200">Opt-In Safe Optimization</div>
-              <div className="text-slate-400">Requires explicit opt-in; never alters meaning</div>
+              <div className="text-slate-400">Explicit local demo preference; does not transform requests</div>
             </div>
             <input
               type="checkbox"

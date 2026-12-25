@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, Check, Cpu, ShieldCheck, X } from 'lucide-react';
+import { ArrowRight, Check, Cpu, ShieldAlert, ShieldCheck, X } from 'lucide-react';
 import { useApiClient } from '../../shared/api/useApiClient';
 import {
   formatLatencyMs,
@@ -16,7 +16,7 @@ export function ModelIntelligencePage() {
   const api = useApiClient();
 
   const query = useQuery({
-    queryKey: ['model-intelligence'],
+    queryKey: [api.mode, 'model-intelligence'],
     queryFn: () => api.getModelIntelligence(),
   });
 
@@ -26,6 +26,8 @@ export function ModelIntelligencePage() {
   }
 
   const { models, recommendations } = query.data!;
+  const eligibleRecommendations = recommendations.filter((recommendation) => recommendation.policyCompliant);
+  const excludedRecommendations = recommendations.filter((recommendation) => !recommendation.policyCompliant);
 
   const columns: Column<ModelCapabilityRecord>[] = [
     {
@@ -118,7 +120,7 @@ export function ModelIntelligencePage() {
             <h2 className="text-sm font-semibold text-slate-100">Model Capability &amp; Performance Matrix</h2>
           </div>
           <div className="flex items-center gap-2">
-            <DataBadge label="measured" />
+            <DataBadge label={api.mode === 'mock' ? 'simulated' : 'measured'} />
             <DataBadge label="estimated" />
           </div>
         </div>
@@ -139,7 +141,7 @@ export function ModelIntelligencePage() {
         </div>
 
         <div className="grid gap-4 lg:grid-cols-2">
-          {recommendations.map((rec) => (
+          {eligibleRecommendations.map((rec) => (
             <div
               key={rec.id}
               className="rounded-xl border border-slate-800/80 bg-slate-900/50 p-4 space-y-3"
@@ -187,8 +189,34 @@ export function ModelIntelligencePage() {
               </div>
             </div>
           ))}
+          {eligibleRecommendations.length === 0 && (
+            <p className="rounded-lg border border-slate-800 bg-slate-950/60 p-4 text-sm text-slate-400">
+              No policy-compliant alternatives are available for this window.
+            </p>
+          )}
         </div>
       </section>
+
+      {excludedRecommendations.length > 0 && (
+        <section aria-labelledby="excluded-recommendations-heading" className="space-y-3">
+          <h2 id="excluded-recommendations-heading" className="flex items-center gap-2 text-sm font-semibold text-amber-200">
+            <ShieldAlert className="h-4 w-4" aria-hidden="true" />
+            Excluded by Routing Policy
+          </h2>
+          <ul className="space-y-2">
+            {excludedRecommendations.map((recommendation) => (
+              <li key={recommendation.id} className="rounded-lg border border-amber-500/30 bg-amber-950/20 p-3">
+                <div className="text-sm font-medium text-slate-100">
+                  {recommendation.recommendedModelId} ({recommendation.recommendedProviderId})
+                </div>
+                <p className="mt-1 text-xs text-amber-100/80">
+                  Excluded because it is not policy compliant. It is not an eligible routing recommendation.
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }
