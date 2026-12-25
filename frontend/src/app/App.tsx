@@ -3,65 +3,34 @@ import { AppShell } from './AppShell';
 import { AuthProvider } from './AuthContext';
 import { QueryProvider } from './QueryProvider';
 import { WindowProvider } from './WindowContext';
+import { CostIntelligencePage } from '../features/cost-intelligence/CostIntelligencePage';
+import { GatewayPage } from '../features/gateway/GatewayPage';
+import { ModelIntelligencePage } from '../features/model-intelligence/ModelIntelligencePage';
 import { OverviewPage } from '../features/overview/OverviewPage';
-
-function ModulePlaceholder({ title, description }: { title: string; description: string }) {
-  return (
-    <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6">
-      <h1 className="text-xl font-semibold text-slate-100">{title}</h1>
-      <p className="mt-1 text-sm text-slate-400">{description}</p>
-    </div>
-  );
-}
+import { PerformanceIntelligencePage } from '../features/performance-intelligence/PerformanceIntelligencePage';
+import { PlaygroundPage } from '../features/playground/PlaygroundPage';
+import { PoliciesPage } from '../features/policies/PoliciesPage';
+import { ProvidersPage } from '../features/providers/ProvidersPage';
+import { ReliabilityPage } from '../features/reliability/ReliabilityPage';
+import { SettingsPage } from '../features/settings/SettingsPage';
+import { TelemetryPage } from '../features/telemetry/TelemetryPage';
+import { TokenIntelligencePage } from '../features/token-intelligence/TokenIntelligencePage';
 
 export function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<OverviewPage />} />
-      <Route
-        path="/gateway"
-        element={<ModulePlaceholder title="AI Gateway" description="Local OpenAI-compatible ingress and SSE invariants." />}
-      />
-      <Route
-        path="/providers"
-        element={<ModulePlaceholder title="Providers & Model Registry" description="Deterministic mock providers and model capability registry." />}
-      />
-      <Route
-        path="/policies"
-        element={<ModulePlaceholder title="Routing Policies" description="Workspace routing weights and 2-attempt invariants." />}
-      />
-      <Route
-        path="/reliability"
-        element={<ModulePlaceholder title="Reliability" description="Rolling-window health and error recoverability breakdown." />}
-      />
-      <Route
-        path="/intelligence/tokens"
-        element={<ModulePlaceholder title="Token Intelligence" description="Transient token and repeated-context analytics." />}
-      />
-      <Route
-        path="/intelligence/performance"
-        element={<ModulePlaceholder title="Performance Intelligence" description="Latency breakdown, baselines, and spike evidence." />}
-      />
-      <Route
-        path="/intelligence/models"
-        element={<ModulePlaceholder title="Model Intelligence" description="Capability comparisons and policy-constrained recommendations." />}
-      />
-      <Route
-        path="/intelligence/costs"
-        element={<ModulePlaceholder title="Cost Intelligence" description="Model and workload estimated cost analytics." />}
-      />
-      <Route
-        path="/telemetry"
-        element={<ModulePlaceholder title="Telemetry" description="Sanitized request and provider attempt records." />}
-      />
-      <Route
-        path="/playground"
-        element={<ModulePlaceholder title="Playground" description="Local SSE stream test bench." />}
-      />
-      <Route
-        path="/settings"
-        element={<ModulePlaceholder title="Settings" description="Local workspace preferences and retention settings." />}
-      />
+      <Route path="/gateway" element={<GatewayPage />} />
+      <Route path="/providers" element={<ProvidersPage />} />
+      <Route path="/policies" element={<PoliciesPage />} />
+      <Route path="/reliability" element={<ReliabilityPage />} />
+      <Route path="/intelligence/tokens" element={<TokenIntelligencePage />} />
+      <Route path="/intelligence/performance" element={<PerformanceIntelligencePage />} />
+      <Route path="/intelligence/models" element={<ModelIntelligencePage />} />
+      <Route path="/intelligence/costs" element={<CostIntelligencePage />} />
+      <Route path="/telemetry" element={<TelemetryPage />} />
+      <Route path="/playground" element={<PlaygroundPage />} />
+      <Route path="/settings" element={<SettingsPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
